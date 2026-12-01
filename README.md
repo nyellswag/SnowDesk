@@ -2,7 +2,7 @@
 
 **English** | [Русский](README.ru.md)
 
-SnowDesk puts snow on your desktop, on Windows and Linux. Flakes fall across the screen and pile up on the top edges of your windows.
+SnowDesk puts snow on your desktop, on Windows, Linux and macOS. Flakes fall across the screen and pile up on the top edges of your windows.
 When you close, minimize or move a window, the snow on it falls to the ground above the taskbar.
 You can scoop up the snow, make snowballs, throw them and stack them into a snowman.
 
@@ -64,6 +64,23 @@ The snow, snowballs, windows and menu work the same as on Windows.
   to `~/.config/autostart/snowdesk.desktop`. "Uninstall SnowDesk completely" in the menu deletes all of these and the program file.
 - **Command line:** `snowdesk --menu`, `snowdesk --play`, `snowdesk --quit`.
 
+## macOS
+
+The macOS version is built from the same snow simulation. It shows a snowflake in the menu bar instead of a system tray,
+and uses **Ctrl+Option+S** for Play Mode and **Ctrl+Option+M** for the menu (Esc leaves Play Mode).
+
+- Build a normal app bundle with Xcode Command Line Tools: `./build_mac.sh`, then double-click `SnowDesk.app`
+  (or run `open ./SnowDesk.app`). It has both a menu-bar item and a Dock icon. The icon is converted
+  from `src/snow.ico` at build time.
+- Command line: call the binary inside the bundle directly —
+  `./SnowDesk.app/Contents/MacOS/SnowDesk --menu` / `--play` / `--quit`. `open --args` only passes flags to a newly
+  launched app; they are ignored when an instance is already running, so use the binary for commands.
+- **Screen Recording permission** (System Settings → Privacy & Security → Screen Recording) is needed for SnowDesk to see
+  other windows, so snow can pile on their top edges. Without it, snow still falls and piles up on the ground, like on Wayland.
+- **Accessibility permission** is needed to grab snow with the mouse outside Play Mode. Without it, use Play Mode.
+- Settings and saved snow go to `~/Library/Application Support/SnowDesk/`; autostart (if enabled) is a launch agent at
+  `~/Library/LaunchAgents/com.snowdesk.plist`.
+
 ## Where the data is stored (Windows)
 
 Everything is kept next to `SnowDesk.exe`: `SnowDesk.ini` holds the settings and `snow.dat` holds the saved snow and snowmen.
@@ -86,14 +103,16 @@ and nothing else is left in it.
 
 ## Building from source
 
-The code is C++17 on the plain Win32 API, with no third-party libraries.
+The code is C++17 on the plain Win32 API (or X11/Cocoa for the other platforms), with no third-party libraries.
 
-- `src/sim.cpp`, `src/sim.h`: the snow simulation, which doesn't depend on Windows
+- `src/sim.cpp`, `src/sim.h`: the snow simulation, which doesn't depend on any OS
 - `src/main.cpp`: the Windows version: overlay window, tray icon, menu, autostart, move to D: and self-uninstall
 - `src/linux/main_linux.cpp`: the Linux (X11) version: overlay, input shaping, tray icon, menu, shortcuts, autostart, self-uninstall
+- `src/mac/main_mac.mm`: the macOS version (Objective-C++): transparent overlay, menu bar item, hotkeys, launch agent
 - `build.sh`: builds the Windows version with mingw-w64, from Linux or from MSYS2 on Windows
 - `build_linux.sh`: builds the Linux version (needs `libx11-dev libxext-dev libxrandr-dev libxft-dev libxtst-dev`)
-- `tests/test_sim.cpp`: a test that runs the simulation without Windows and saves frames as image files
+- `build_mac.sh`: builds `SnowDesk.app` with clang++ and the system Cocoa/Carbon frameworks
+- `tests/test_sim.cpp`: a test that runs the simulation without a window system and saves frames as image files
 
 ```sh
 ./build.sh

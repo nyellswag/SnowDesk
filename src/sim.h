@@ -61,6 +61,7 @@ public:
     void clearSnow();
     void addDrift();
     void setIntensity(float k) { intensity = k; }
+    void setGroundY(int gy) { groundY = gy; }   // e.g. Dock auto-hide on macOS
 
     std::vector<uint8_t> save() const;
     bool load(const std::vector<uint8_t>& d);

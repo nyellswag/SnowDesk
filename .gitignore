@@ -4,3 +4,5 @@
 *.res
 /SnowDesk.exe
 /snowdesk
+/SnowDesk.app
+.DS_Store
